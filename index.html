@@ -3,75 +3,220 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>متجري</title>
+<title>متجر نون - Nun Creations</title>
 <style>
-  body { font-family: sans-serif; margin: 0; padding: 20px; background: #f4f4f4; }
-  header { text-align: center; margin-bottom: 30px; }
-  .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 20px; }
-  .product-card { background: #fff; padding: 15px; border-radius: 8px; text-align: center; box-shadow: 0 2px 5px rgba(0,0,0,0.1); }
-  .product-card img { max-width: 100%; height: 150px; object-fit: cover; border-radius: 4px; }
-  .price { color: #e91e63; font-weight: bold; margin: 10px 0; }
-  .payment-info { background: #e8f5e9; padding: 15px; border-radius: 8px; margin-top: 30px; border: 1px solid #c8e6c9; }
-  button { background: #4CAF50; color: white; border: none; padding: 10px 15px; border-radius: 4px; cursor: pointer; width: 100%; }
+  :root {
+    --primary-color: #d4af37;
+    --secondary-color: #333;
+    --bg-color: #fcfbf9;
+    --text-color: #222;
+  }
+  body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; margin: 0; background-color: var(--bg-color); color: var(--text-color); }
+  header { background: #fff; padding: 20px; text-align: center; border-bottom: 2px solid var(--primary-color); position: sticky; top: 0; z-index: 100; }
+  .logo { font-size: 28px; font-weight: bold; color: var(--secondary-color); letter-spacing: 2px; }
+  .nav-tabs { display: flex; justify-content: center; margin-top: 15px; gap: 15px; }
+  .tab-btn { background: none; border: none; font-size: 16px; cursor: pointer; padding: 5px 15px; border-bottom: 2px solid transparent; }
+  .tab-btn.active { border-color: var(--primary-color); font-weight: bold; }
+  .container { max-width: 1200px; margin: 20px auto; padding: 0 15px; }
+  .section { display: none; }
+  .section.active { display: block; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 20px; }
+  .card { background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 5px rgba(0,0,0,0.05); text-align: center; padding: 15px; display: flex; flex-direction: column; }
+  .card img { max-width: 100%; height: 200px; object-fit: cover; border-radius: 4px; }
+  .card h3 { margin: 15px 0 10px; }
+  .card .price { color: #e91e63; font-size: 18px; font-weight: bold; margin-bottom: 15px; }
+  .card button { background: var(--primary-color); color: #fff; border: none; padding: 10px; border-radius: 4px; cursor: pointer; margin-top: auto; }
+  .cart-table { width: 100%; border-collapse: collapse; margin-top: 20px; background: #fff; }
+  .cart-table th, .cart-table td { padding: 12px; text-align: center; border-bottom: 1px solid #ddd; }
+  .checkout-section { background: #fff; padding: 30px; border-radius: 8px; margin-top: 30px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+  .form-group { margin-bottom: 15px; }
+  .form-group label { display: block; margin-bottom: 5px; font-weight: bold; }
+  .form-group input, .form-group select { width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box; }
+  .payment-alert { background: #e8f5e9; border-right: 4px solid #4caf50; padding: 15px; margin-bottom: 20px; }
+  .btn-submit { background: #2e7d32; color: white; border: none; padding: 15px 30px; font-size: 18px; border-radius: 4px; cursor: pointer; width: 100%; }
 </style>
 </head>
 <body>
 
 <header>
-  <h1>متجري المميز</h1>
+  <div class="logo">NUN CREATIONS</div>
+  <div class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('accessories')">إكسسوارات</button>
+    <button class="tab-btn" onclick="switchTab('organizers')">أجهزة ومنظمات</button>
+    <button class="tab-btn" onclick="switchTab('cart')" id="cart-tab">السلة</button>
+  </div>
 </header>
 
-<div id="products" class="products-grid">جاري تحميل المنتجات...</div>
+<div class="container">
+  <!-- قسم الإكسسوارات -->
+  <div id="accessories" class="section active">
+    <h2>الإكسسوارات</h2>
+    <div class="grid">
+      <!-- نموذج منتج، يمكنك تكراره وتغيير البيانات -->
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1599643478518-a784e5dc4c8f?w=500" alt="سلسلة ذهبية">
+        <h3>سلسلة ذهبية أنيقة</h3>
+        <p>مصنوعة من الفولاذ المقاوم للصدأ</p>
+        <div class="price">250 جنيه</div>
+        <button onclick="addToCart('سلسلة ذهبية أنيقة', 250)">إضافة للسلة</button>
+      </div>
+    </div>
+  </div>
 
-<div class="payment-info">
-  <h3>طريقة الدفع</h3>
-  <p>يرجى تحويل المبلغ الإجمالي إلى فودافون كاش على الرقم التالي:</p>
-  <p style="font-size: 1.2em; font-weight: bold; color: #2e7d32;" id="vf-number">جاري تحميل الرقم...</p>
-  <p>باسم: <span id="vf-name">جاري تحميل الاسم...</span></p>
+  <!-- قسم المنظمات -->
+  <div id="organizers" class="section">
+    <h2>المنظمات والأجهزة</h2>
+    <div class="grid">
+      <div class="card">
+        <img src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?w=500" alt="منظم مكياج">
+        <h3>منظم مستحضرات تجميل أكريليك</h3>
+        <p>دوار 360 درجة</p>
+        <div class="price">450 جنيه</div>
+        <button onclick="addToCart('منظم مستحضرات تجميل أكريليك', 450)">إضافة للسلة</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- قسم السلة والتشيك أوت -->
+  <div id="cart" class="section">
+    <h2>سلة المشتريات</h2>
+    <table class="cart-table" id="cart-table">
+      <thead>
+        <tr>
+          <th>المنتج</th>
+          <th>السعر</th>
+          <th>الحذف</th>
+        </tr>
+      </thead>
+      <tbody id="cart-items">
+        <!-- عناصر السلة -->
+      </tbody>
+    </table>
+    <h3 id="cart-total" style="text-align: left; margin-top: 20px;">الإجمالي: 0 جنيه</h3>
+
+    <div class="checkout-section">
+      <h2>إتمام الشراء</h2>
+      <div class="payment-alert">
+        <p><strong>تعليمات الدفع:</strong> يرجى تحويل قيمة الطلب على محفظة فودافون كاش رقم <span id="vf-num-display" style="font-weight: bold; color: #2e7d32;">جارٍ التحميل...</span> باسم <span id="vf-name-display" style="font-weight: bold; color: #2e7d32;">جارٍ التحميل...</span>. (ملاحظة: المبلغ غير شامل قيمة الشحن).</p>
+      </div>
+      <form id="order-form" onsubmit="submitOrder(event)">
+        <div class="form-group"><label>الاسم بالكامل *</label><input type="text" id="customer-name" required></div>
+        <div class="form-group"><label>المحافظة *</label><input type="text" id="customer-state" required></div>
+        <div class="form-group"><label>العنوان بالتفصيل *</label><input type="text" id="customer-address" required></div>
+        <div class="form-group"><label>رقم الموبايل الأول *</label><input type="tel" id="customer-phone1" required></div>
+        <div class="form-group"><label>رقم الموبايل الثاني</label><input type="tel" id="customer-phone2"></div>
+        <div class="form-group">
+          <label>إرفاق إيصال التحويل (إجباري) *</label>
+          <input type="file" id="receipt-file" accept="image/*" required>
+        </div>
+        <button type="submit" id="submit-btn" class="btn-submit">تأكيد وإرسال الطلب</button>
+      </form>
+    </div>
+  </div>
 </div>
 
 <script>
   const CONFIG = {
-    orderEndpoint: 'https://script.google.com/macros/s/AKfycbwkFGqvVgpCRKVdsSr14p-MGjqP_GBp-IAFQ1_C-LkPVZbx8KmBx5q-f7NOnIKzBu-q/exec',
-    vodafoneNumber: '01043979824',
-    vodafoneAccountName: 'hanan'
+    orderEndpoint: 'https://script.google.com/macros/s/AKfycbwkFGqvVgpCRKVdsSr14p-MGjqP_GBp-IAFQ1_C-LkPVZbx8KmBx5q-f7NOnIKzBu-q/exec', // استبدلي هذا برابط الـ Web App القديم الخاص بكِ
+    vodafoneNumber: '01043979824', // ضعي هنا رقم فودافون كاش
+    vodafoneAccountName: 'hanan' // ضعي هنا الاسم
   };
 
-  document.getElementById('vf-number').innerText = CONFIG.vodafoneNumber;
-  document.getElementById('vf-name').innerText = CONFIG.vodafoneAccountName;
+  document.getElementById('vf-num-display').innerText = CONFIG.vodafoneNumber;
+  document.getElementById('vf-name-display').innerText = CONFIG.vodafoneAccountName;
 
-  async function loadProducts() {
-    const container = document.getElementById('products');
-    try {
-      const response = await fetch(CONFIG.orderEndpoint);
-      const products = await response.json();
-      
-      if (products.length === 0) {
-        container.innerHTML = 'لا توجد منتجات حالياً.';
-        return;
-      }
+  let cart = [];
 
-      container.innerHTML = '';
-      products.forEach(product => {
-        const card = document.createElement('div');
-        card.className = 'product-card';
-        card.innerHTML = `
-          <img src="${product.image || 'https://via.placeholder.com/150'}" alt="${product.name}">
-          <h3>${product.name}</h3>
-          <p>${product.description || ''}</p>
-          <div class="price">${product.price} جنيه</div>
-          <button onclick="alert('تم الطلب: ${product.name}، يرجى التحويل على فودافون كاش وتأكيد الطلب.')">إتمام الشراء</button>
-        `;
-        container.appendChild(card);
-      });
-    } catch (error) {
-      console.error('Error loading products:', error);
-      container.innerHTML = 'حدث خطأ في تحميل المنتجات.';
-    }
+  function switchTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    event.currentTarget.classList.add('active');
   }
 
-  loadProducts();
-</script>
+  function addToCart(name, price) {
+    cart.push({ name, price });
+    updateCartDisplay();
+    alert('تمت إضافة ' + name + ' إلى السلة.');
+  }
 
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartDisplay();
+  }
+
+  function updateCartDisplay() {
+    const tbody = document.getElementById('cart-items');
+    tbody.innerHTML = '';
+    let total = 0;
+    cart.forEach((item, index) => {
+      total += item.price;
+      tbody.innerHTML += `<tr><td>${item.name}</td><td>${item.price} جنيه</td><td><button onclick="removeFromCart(${index})">حذف</button></td></tr>`;
+    });
+    document.getElementById('cart-total').innerText = 'الإجمالي: ' + total + ' جنيه';
+    document.getElementById('cart-tab').innerText = 'السلة (' + cart.length + ')';
+  }
+
+  async function submitOrder(event) {
+    event.preventDefault();
+    if(cart.length === 0){
+      alert('السلة فارغة!');
+      return;
+    }
+
+    const fileInput = document.getElementById('receipt-file');
+    const file = fileInput.files[0];
+    if(!file) {
+      alert('يرجى إرفاق إيصال التحويل.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.innerText = 'جاري إرسال الطلب...';
+    submitBtn.disabled = true;
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async function () {
+      const rawBase64 = reader.result.split(',')[1];
+      const orderData = {
+        name: document.getElementById('customer-name').value,
+        state: document.getElementById('customer-state').value,
+        address: document.getElementById('customer-address').value,
+        phone1: document.getElementById('customer-phone1').value,
+        phone2: document.getElementById('customer-phone2').value,
+        items: JSON.stringify(cart),
+        total: document.getElementById('cart-total').innerText,
+        receiptName: file.name,
+        receiptData: rawBase64
+      };
+
+      try {
+        const response = await fetch(CONFIG.orderEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        alert('تم إرسال طلبك بنجاح! سيتم التواصل معك.');
+        document.getElementById('order-form').reset();
+        cart = [];
+        updateCartDisplay();
+        switchTab('accessories');
+      } catch (error) {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
+      } finally {
+        submitBtn.innerText = 'تأكيد وإرسال الطلب';
+        submitBtn.disabled = false;
+      }
+    };
+    reader.onerror = function (error) {
+      alert('فشل في قراءة ملف الإيصال.');
+      submitBtn.innerText = 'تأكيد وإرسال الطلب';
+      submitBtn.disabled = false;
+    };
+  }
+</script>
 </body>
 </html>

@@ -217,6 +217,175 @@
       submitBtn.disabled = false;
     };
   }
+</<script>
+  const CONFIG = {
+    orderEndpoint: 'https://script.google.com/macros/s/AKfycbwkFGqvVgpCRKVdsSr14p-MGjqP_GBp-IAFQ1_C-LkPVZbx8KmBx5q-f7NOnIKzBu-q/exec',
+    vodafoneNumber: '01043979824', 
+    vodafoneAccountName: ‘Hanan' // ضعي هنا اسم حساب فودافون كاش
+  };
+
+  document.getElementById('vf-num-display').innerText = CONFIG.vodafoneNumber;
+  document.getElementById('vf-name-display').innerText = CONFIG.vodafoneAccountName;
+
+  let cart = [];
+  let products = [];
+
+  function switchTab(tabId) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    if (event && event.currentTarget && event.currentTarget.classList) {
+      event.currentTarget.classList.add('active');
+    }
+  }
+
+  function renderProducts(list) {
+    const accGrid = document.querySelector('#accessories .grid');
+    const orgGrid = document.querySelector('#organizers .grid');
+    accGrid.innerHTML = '';
+    orgGrid.innerHTML = '';
+
+    list.forEach((item, index) => {
+      const name = item.name || 'منتج';
+      const price = Number(item.price) || 0;
+      const desc = item.description || '';
+      const img = item.image && item.image.startsWith('http')
+        ? item.image
+        : 'https://via.placeholder.com/400x300?text=' + encodeURIComponent(item.image || name);
+      const stock = item.stock !== undefined ? `المتاح: ${item.stock}` : '';
+
+      const cardHTML = `
+        <div class="card">
+          <img src="${img}" alt="${name}">
+          <h3>${name}</h3>
+          <p>${desc}</p>
+          ${stock ? `<small style="color:#666;margin-bottom:8px;">${stock}</small>` : ''}
+          <div class="price">${price} جنيه</div>
+          <button onclick="addToCartByIndex(${index})">إضافة للسلة</button>
+        </div>
+      `;
+
+      const cat = (item.category || '').trim();
+      if (cat.includes('منظم') || cat.includes('أجهزة') || cat.includes('اجهزة')) {
+        orgGrid.innerHTML += cardHTML;
+      } else {
+        accGrid.innerHTML += cardHTML;
+      }
+    });
+
+    if (!accGrid.innerHTML) accGrid.innerHTML = '<p>لا توجد منتجات في هذا القسم حالياً.</p>';
+    if (!orgGrid.innerHTML) orgGrid.innerHTML = '<p>لا توجد منتجات في هذا القسم حالياً.</p>';
+  }
+
+  async function loadProducts() {
+    const accGrid = document.querySelector('#accessories .grid');
+    const orgGrid = document.querySelector('#organizers .grid');
+    accGrid.innerHTML = '<p>جاري تحميل المنتجات...</p>';
+    orgGrid.innerHTML = '<p>جاري تحميل المنتجات...</p>';
+
+    try {
+      const res = await fetch(CONFIG.orderEndpoint);
+      const data = await res.json();
+      products = Array.isArray(data) ? data : (data.products || []);
+      renderProducts(products);
+    } catch (err) {
+      console.error('Error loading products:', err);
+      accGrid.innerHTML = '<p>تعذر تحميل المنتجات من الشيت.</p>';
+      orgGrid.innerHTML = '<p>تعذر تحميل المنتجات من الشيت.</p>';
+    }
+  }
+
+  function addToCartByIndex(index) {
+    const item = products[index];
+    if (!item) return;
+    cart.push({
+      id: item.id || '',
+      name: item.name,
+      price: Number(item.price) || 0
+    });
+    updateCartDisplay();
+    alert('تمت إضافة ' + item.name + ' إلى السلة.');
+  }
+
+  function removeFromCart(index) {
+    cart.splice(index, 1);
+    updateCartDisplay();
+  }
+
+  function updateCartDisplay() {
+    const tbody = document.getElementById('cart-items');
+    tbody.innerHTML = '';
+    let total = 0;
+    cart.forEach((item, index) => {
+      total += item.price;
+      tbody.innerHTML += `<tr><td>${item.name}</td><td>${item.price} جنيه</td><td><button onclick="removeFromCart(${index})">حذف</button></td></tr>`;
+    });
+    document.getElementById('cart-total').innerText = 'الإجمالي: ' + total + ' جنيه';
+    document.getElementById('cart-tab').innerText = 'السلة (' + cart.length + ')';
+  }
+
+  async function submitOrder(event) {
+    event.preventDefault();
+    if (cart.length === 0) {
+      alert('السلة فارغة!');
+      return;
+    }
+
+    const fileInput = document.getElementById('receipt-file');
+    const file = fileInput.files[0];
+    if (!file) {
+      alert('يرجى إرفاق إيصال التحويل.');
+      return;
+    }
+
+    const submitBtn = document.getElementById('submit-btn');
+    submitBtn.innerText = 'جاري إرسال الطلب...';
+    submitBtn.disabled = true;
+
+    const reader = new FileReader();
+    reader.readAsDataURL(file);
+    reader.onload = async function () {
+      const rawBase64 = reader.result.split(',')[1];
+      const orderData = {
+        name: document.getElementById('customer-name').value,
+        state: document.getElementById('customer-state').value,
+        address: document.getElementById('customer-address').value,
+        phone1: document.getElementById('customer-phone1').value,
+        phone2: document.getElementById('customer-phone2').value,
+        items: JSON.stringify(cart),
+        total: document.getElementById('cart-total').innerText,
+        receiptName: file.name,
+        receiptData: rawBase64
+      };
+
+      try {
+        await fetch(CONFIG.orderEndpoint, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderData)
+        });
+        alert('تم إرسال طلبك بنجاح! سيتم التواصل معك.');
+        document.getElementById('order-form').reset();
+        cart = [];
+        updateCartDisplay();
+        switchTab('accessories');
+      } catch (error) {
+        console.error('Error:', error);
+        alert('حدث خطأ أثناء إرسال الطلب. يرجى المحاولة مرة أخرى.');
+      } finally {
+        submitBtn.innerText = 'تأكيد وإرسال الطلب';
+        submitBtn.disabled = false;
+      }
+    };
+    reader.onerror = function () {
+      alert('فشل في قراءة ملف الإيصال.');
+      submitBtn.innerText = 'تأكيد وإرسال الطلب';
+      submitBtn.disabled = false;
+    };
+  }
+
+  loadProducts();
 </script>
 </body>
 </html>
